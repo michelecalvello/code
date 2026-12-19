@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rione Sanità e il suo bacino in 3D</title>
-<meta name="claude:search" content="Mappa 3D interattiva del rilievo del Rione Sanità a Napoli e del bacino idrografico che lo contiene, ricavata da un modello digitale del terreno, con la foto aerea della città stesa sopra. Si ruota e si ingrandisce il modello, si regola l'esagerazione verticale e si accendono confini del bacino, reticolo di drenaggio ed etichette. Stile da carta topografica notturna con il bacino evidenziato.">
+<meta name="claude:search" content="Mappa 3D interattiva del rilievo del Rione Sanità a Napoli e del bacino idrografico che lo contiene, ricavata da un modello digitale del terreno, con la foto aerea della città stesa sopra. Si ruota, si sposta e si ingrandisce il modello anche con i tasti a schermo, si regola l'esagerazione verticale e si accendono confini del bacino, reticolo di drenaggio ed etichette. Stile da carta topografica notturna con il bacino evidenziato.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -39,6 +39,12 @@ header p{margin:8px 0 0;color:var(--mut);max-width:70ch}
 .lab::after{content:"";display:block;width:1px;height:16px;background:#fff;margin:2px auto 0;opacity:.8}
 .lab.s{color:var(--tufo)}
 .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut)}
+.nav{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px) 10px 44px;gap:4px;z-index:2}
+.nav button{width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:50%;background:rgba(23,29,37,.85);font-size:20px;line-height:1;box-shadow:0 1px 4px #0008}
+.nav button:hover{background:#2d3946}
+.nav .up{grid-area:1/2}.nav .lt{grid-area:2/1}.nav .ct{grid-area:2/2;font-size:15px}.nav .rt{grid-area:2/3}.nav .dn{grid-area:3/2}
+.nav .zi{grid-area:5/1}.nav .zo{grid-area:5/3}
+@media(max-width:600px){.hint{display:none}}
 aside{background:var(--panel);border-radius:10px;padding:16px}
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-bottom:14px}
 .kpi b{display:block;font:600 26px/1.1 "Space Grotesk",sans-serif}
@@ -54,7 +60,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tufo);outline-o
 .rl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
 </style>
 <section class="wrap stage">
-  <div id="view"><div id="load">Caricamento del modello del terreno…</div><div class="hint">Trascina per ruotare · rotella o pizzico per zoom · tasto destro per spostare</div></div>
+  <div id="view"><div id="load">Caricamento del modello del terreno…</div><div class="hint">Trascina per ruotare · rotella o pizzico per zoom · tasto destro o frecce per spostare</div>
+  <div class="nav" aria-label="Navigazione">
+    <button class="up" data-m="0,1" aria-label="Sposta avanti" title="Avanti">↑</button>
+    <button class="lt" data-m="-1,0" aria-label="Sposta a sinistra" title="Sinistra">←</button>
+    <button class="ct" id="ctr" aria-label="Centra sul Rione Sanità" title="Centra sulla Sanità">◎</button>
+    <button class="rt" data-m="1,0" aria-label="Sposta a destra" title="Destra">→</button>
+    <button class="dn" data-m="0,-1" aria-label="Sposta indietro" title="Indietro">↓</button>
+    <button class="zi" data-z="0.8" aria-label="Zoom avanti" title="Zoom +">+</button>
+    <button class="zo" data-z="1.25" aria-label="Zoom indietro" title="Zoom −">−</button>
+  </div></div>
   <aside>
     <div class="kpi">
       <div><b>6,47 km²</b><span>bacino fino alla foce</span></div>
@@ -195,6 +210,43 @@ function tick(){controls.update();renderer.render(scene,camera);
     l.el.style.display=on?'block':'none';if(on){l.el.style.left=((v.x+1)/2*w)+'px';l.el.style.top=((1-v.y)/2*h)+'px'}})}
 $('ex').addEventListener('input',e=>setEx(+e.target.value));
 ['co','cb','cs','cr'].forEach(i=>$(i).addEventListener('change',paint));
+const fw=new THREE.Vector3(),rg=new THREE.Vector3(),off=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
+function pan(mx,my){ // move on the ground plane, relative to where the camera looks
+  if(!controls)return;
+  const d=camera.position.distanceTo(controls.target)*0.12;
+  camera.getWorldDirection(fw);fw.y=0;
+  if(fw.lengthSq()<1e-6)fw.set(0,1,0).applyQuaternion(camera.quaternion).setY(0); // straight-down view: screen-up
+  if(fw.lengthSq()<1e-6)fw.set(0,0,-1);
+  fw.normalize();rg.crossVectors(fw,UP).normalize();
+  off.copy(rg).multiplyScalar(mx*d).addScaledVector(fw,my*d);
+  camera.position.add(off);controls.target.add(off);controls.update();
+}
+function zoom(f){
+  if(!controls)return;
+  off.subVectors(camera.position,controls.target);
+  const len=Math.min(15000,Math.max(150,off.length()*f));
+  off.setLength(len);camera.position.copy(controls.target).add(off);controls.update();
+}
+function centre(){
+  const s=labs.find(l=>l.el.classList.contains('s'));if(!s||!controls)return;
+  off.set(s.p.x,0,s.p.z).sub(controls.target);off.y=0;
+  camera.position.add(off);controls.target.add(off);controls.update();
+}
+document.querySelectorAll('.nav button[data-m],.nav button[data-z]').forEach(b=>{
+  const act=()=>{if(b.dataset.m){const[m,n]=b.dataset.m.split(',').map(Number);pan(m,n)}else zoom(+b.dataset.z)};
+  let t=null;const stop=()=>{clearInterval(t);t=null};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();act();stop();t=setInterval(act,110)});
+  ['pointerup','pointerleave','pointercancel','blur'].forEach(x=>b.addEventListener(x,stop));
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}});
+});
+$('ctr').addEventListener('click',centre);
+addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
+  const k={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(k){e.preventDefault();pan(k[0]*0.5,k[1]*0.5)}
+  else if(e.key==='+'||e.key==='=')zoom(0.85);
+  else if(e.key==='-'||e.key==='_')zoom(1.18);
+});
 $('top').addEventListener('click',top_);$('obl').addEventListener('click',oblique);
 try{D=JSON.parse(document.getElementById('demdata').textContent);build()}catch(e){load.textContent='Impossibile caricare i dati: '+e.message}
 }
