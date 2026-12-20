@@ -1,4 +1,4 @@
-# Amalfi e Scala in 3D – bacino del torrente Canneto
+# Amalfi e torrente Canneto in 3D
 
 Pagina web (MapLibre GL JS) con il terreno 3D dei territori di Amalfi e Scala, ortofoto Esri World Imagery
 e i limiti del bacino del torrente Canneto.
