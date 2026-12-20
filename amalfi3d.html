@@ -41,7 +41,8 @@
   <label><input type="radio" name="mode" value="2d"> Pianta (2D, dall'alto)</label>
 
   <h2>Livelli</h2>
-  <label><input type="radio" name="base" value="ortho" checked> Ortofoto</label>
+  <label><input type="radio" name="base" value="ortho" checked> Ortofoto Esri World Imagery</label>
+  <label><input type="radio" name="base" value="agea"> Ortofoto AGEA 2009–2012 (50 cm)</label>
   <label><input type="radio" name="base" value="hillshade"> Rilievo ombreggiato (LiDAR)</label>
   <label><input type="checkbox" id="lyr-basin" checked> <span class="sw" style="border-color:#ff2d2d"></span> Bacino del Canneto</label>
   <label><input type="checkbox" id="lyr-streams" checked> <span class="sw" style="border-color:#38b6ff"></span> Reticolo idrografico (da DTM)</label>
@@ -76,7 +77,8 @@
     Bacino del Canneto (chiusura alla foce di Amalfi) e reticolo idrografico (bacino e intero comune di Amalfi) calcolati dal DTM
     (D8, depressioni riempite): sono una delimitazione automatica, non quella ufficiale dell'Autorità di Bacino.<br>
     Confine comunale di Amalfi: OpenStreetMap (relazione 40641), tramite Overture Maps; area 5,75 km².<br>
-    Ortofoto: Esri World Imagery, a tile multirisoluzione: il dettaglio aumenta con lo zoom fino al livello 19 (≈ 23 cm/pixel).
+    Ortofoto Esri World Imagery: tile multirisoluzione fino al livello 19 (≈ 23 cm/pixel).<br>
+    Ortofoto AGEA 2009–2012 (50 cm, Geoportale Nazionale MASE): tile multirisoluzione z10–18 salvate nel repo, sul comune di Amalfi e sul bacino del Canneto; fuori da quest'area si vede l'Esri.
   </div>
 </div>
 
@@ -92,6 +94,8 @@ const VIEWS = {
 const HIDPI = (window.devicePixelRatio || 1) > 1.25;
 const ORTHO_TILE = HIDPI ? 128 : 256;
 const ORTHO_MAXZOOM = 19;
+const AGEA_MAXZOOM = 18;
+const AGEA_BOUNDS = [14.552, 40.613, 14.612, 40.680];
 
 const map = new maplibregl.Map({
   container: 'map',
@@ -106,6 +110,11 @@ const map = new maplibregl.Map({
         tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
         tileSize: ORTHO_TILE, maxzoom: ORTHO_MAXZOOM,
         attribution: 'Ortofoto © Esri, Maxar, Earthstar Geographics'
+      },
+      agea: {
+        type: 'raster', tiles: ['amalfi3d_dati/agea/{z}/{x}/{y}.jpg'], tileSize: ORTHO_TILE,
+        minzoom: 10, maxzoom: 18, bounds: AGEA_BOUNDS,
+        attribution: 'Ortofoto AGEA 2009–2012 – Geoportale Nazionale (MASE)'
       },
       dem: {
         type: 'raster-dem', tiles: ['amalfi3d_dati/terrain/{z}/{x}/{y}.png'], encoding: 'mapbox',
@@ -123,6 +132,7 @@ const map = new maplibregl.Map({
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': '#dfe6ea' } },
       { id: 'ortho', type: 'raster', source: 'ortho' },
+      { id: 'agea', type: 'raster', source: 'agea', layout: { visibility: 'none' } },
       { id: 'hillshade-bg', type: 'background', layout: { visibility: 'none' }, paint: { 'background-color': '#f2efe9' } },
       { id: 'hillshade', type: 'hillshade', source: 'demHillshade', layout: { visibility: 'none' },
         paint: { 'hillshade-exaggeration': 0.6, 'hillshade-shadow-color': '#3a3a3a', 'hillshade-highlight-color': '#ffffff' } },
@@ -152,9 +162,13 @@ map.addControl(new maplibregl.FullscreenControl(), 'top-right');
 
 const vis = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
 
+let base = 'ortho';
 document.querySelectorAll('input[name=base]').forEach(r => r.addEventListener('change', e => {
-  const ortho = e.target.value === 'ortho';
-  vis('ortho', ortho); vis('hillshade-bg', !ortho); vis('hillshade', !ortho);
+  base = e.target.value;
+  // con AGEA resta sotto l'Esri, che riempie le zone fuori dall'area scaricata
+  vis('ortho', base !== 'hillshade'); vis('agea', base === 'agea');
+  vis('hillshade-bg', base === 'hillshade'); vis('hillshade', base === 'hillshade');
+  updateRes();
 }));
 document.getElementById('lyr-basin').addEventListener('change', e => ['basin-fill', 'basin-halo', 'basin-line'].forEach(id => vis(id, e.target.checked)));
 document.getElementById('lyr-streams').addEventListener('change', e => vis('streams', e.target.checked));
@@ -196,11 +210,12 @@ document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click'
 const resEl = document.getElementById('res');
 function updateRes() {
   const z = map.getZoom(), lat = map.getCenter().lat;
-  const tz = Math.min(ORTHO_MAXZOOM, Math.max(0, Math.round(z + (HIDPI ? 1 : 0))));
+  const maxz = base === 'agea' ? AGEA_MAXZOOM : ORTHO_MAXZOOM;
+  const tz = Math.min(maxz, Math.max(0, Math.round(z + (HIDPI ? 1 : 0))));
   const m = 40075016.686 * Math.cos(lat * Math.PI / 180) / (256 * 2 ** tz);
   const txt = m < 1 ? `${Math.round(m * 100)} cm` : `${m.toFixed(1).replace('.', ',')} m`;
-  resEl.textContent = `Zoom ${z.toFixed(1).replace('.', ',')} · ortofoto livello ${tz} ≈ ${txt}/pixel` +
-    (z + (HIDPI ? 1 : 0) > ORTHO_MAXZOOM + 0.5 ? ' (massimo dettaglio disponibile)' : '');
+  resEl.textContent = `Zoom ${z.toFixed(1).replace('.', ',')} · ortofoto ${base === 'agea' ? 'AGEA' : 'Esri'} livello ${tz} ≈ ${txt}/pixel` +
+    (z + (HIDPI ? 1 : 0) > maxz + 0.5 ? ' (massimo dettaglio disponibile)' : '');
 }
 map.on('move', updateRes); map.on('load', updateRes);
 
