@@ -129,15 +129,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tufo);outline-o
 <section class="wrap cmp">
   <h2>Bacino fino ai Vergini: confronto tra i due DEM</h2>
   <div class="bars">
-    <div class="bar"><span>Comune ai due DEM</span><i style="width:68.4%;background:var(--tufo)"><span>3,53 km²</span></i></div>
-    <div class="bar"><span>Solo TINITALY</span><i style="width:31.6%;background:#8a96a3"><span>1,63 km²</span></i></div>
-    <div class="bar"><span>Solo LiDAR</span><i style="width:3%;min-width:70px;background:var(--blu)"><span>0,09 km²</span></i></div>
+    <div class="bar"><span>Comune ai due DEM</span><i style="width:70.4%;background:var(--tufo)"><span>3,64 km²</span></i></div>
+    <div class="bar"><span>Solo TINITALY</span><i style="width:29.6%;background:#8a96a3"><span>1,53 km²</span></i></div>
+    <div class="bar"><span>Solo LiDAR</span><i style="width:3.1%;min-width:70px;background:var(--blu)"><span>0,16 km²</span></i></div>
   </div>
 </section>
 <section class="wrap info">
   <div>
     <h2>Come scorre l'acqua</h2>
-    <p>Con il LiDAR il bacino idrologico è esteso 3,62 km² e comprende: i Colli Aminei, la parte alta dell'Arenella, il versante ovest di Capodimonte e Materdei. Finisce ai Vergini a circa 39 m. Da lì il deflusso confluisce in via Foria e si unisce al compluvio che scende dal pianoro di Capodimonte, arrivando al mare nella zona di Piazza Mercato. Il bacino completo (16,4 km²) risale fino ai Camaldoli. Con TINITALY il bacino fino ai Vergini è di 5,16 km², perché anche il versante tra Arenella e Vomero (circa 1,25 km²) sembra scendere verso Materdei e la Sanità. Il LiDAR lo manda invece a sud, verso il centro e il porto.</p>
+    <p>Con il LiDAR il bacino idrologico è esteso 3,80 km² e comprende: i Colli Aminei, la parte alta dell'Arenella, il versante ovest di Capodimonte e Materdei. Finisce ai Vergini, subito prima della Misericordiella, a circa 36 m. Da lì il deflusso confluisce in via Foria e si unisce al compluvio che scende dal pianoro di Capodimonte, arrivando al mare nella zona di Piazza Mercato. Il bacino completo (16,4 km²) risale fino ai Camaldoli. Con TINITALY il bacino fino ai Vergini è di 5,17 km², perché anche il versante tra Arenella e Vomero (circa 1,25 km²) sembra scendere verso Materdei e la Sanità. Il LiDAR lo manda invece a sud, verso il centro e il porto.</p>
   </div>
   <div>
     <h2>Dati e metodo</h2>
@@ -145,7 +145,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tufo);outline-o
       <li><b>DEM LiDAR</b> del Ministero dell'Ambiente (Piano Straordinario di Telerilevamento): 15 tavole DTM 1 m e 3 tavole DTM 2 m, unite su una griglia UTM 32N a 2 m. Il DTM 1 m ha la precedenza; dove non c'è LiDAR il terreno viene da TINITALY, raccordato ai bordi per evitare gradini.</li>
       <li>Nella zona comune il DTM 1 m e il DTM 2 m differiscono in media di 0,14 m (RMSE 1,6 m).</li>
       <li><b>TINITALY 1.1</b> (INGV), 10 m, CC BY 4.0. Fuori dal bacino fino ai Vergini, i collettori LiDAR con più di 0,5 km² di area drenata sono stati abbassati di 5 m nel solo calcolo dei deflussi (<i>stream burning</i>), così l'acqua segue la rete vista dal LiDAR. Le quote mostrate nella mappa restano quelle originali.</li>
-      <li>Stesso metodo per i due DEM: riempimento delle depressioni con <i>priority-flood</i>, direzioni D8 di massima pendenza, area drenata. Per il LiDAR il calcolo è a 4 m su 16 × 14 km, perché il bacino completo esce dall'area coperta. Sezioni di chiusura: Vergini e sbocco a mare.</li>
+      <li>Stesso metodo per i due DEM: riempimento delle depressioni con <i>priority-flood</i>, direzioni D8 di massima pendenza, area drenata. Per il LiDAR il calcolo è a 4 m su 16 × 14 km, perché il bacino completo esce dall'area coperta. Sezioni di chiusura: Vergini (circa 25–30 m a monte della Misericordiella) e sbocco a mare.</li>
       <li>Reticolo disegnato dove l'area drenata supera 0,04 km². Posizione dei luoghi del quartiere da Wikipedia e Wikidata. Ortofoto a colori 2012 (AGEA) del Geoportale Nazionale: da lontano a 2,5 m, avvicinandosi si caricano tasselli di 500 m a 50 cm.</li>
     </ul>
   </div>
