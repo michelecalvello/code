@@ -45,7 +45,7 @@
   <label><input type="radio" name="base" value="hillshade"> Rilievo ombreggiato (LiDAR)</label>
   <label><input type="checkbox" id="lyr-basin" checked> <span class="sw" style="border-color:#ff2d2d"></span> Bacino del Canneto</label>
   <label><input type="checkbox" id="lyr-streams" checked> <span class="sw" style="border-color:#38b6ff"></span> Reticolo idrografico (da DTM)</label>
-  <label><input type="checkbox" id="lyr-comuni"> <span class="sw" style="border-color:#ffd400;border-top-style:dashed"></span> Confini comunali (indicativi)</label>
+  <label><input type="checkbox" id="lyr-comuni" checked> <span class="sw" style="border-color:#ffd400;border-top-style:dashed"></span> Confine comunale di Amalfi</label>
 
   <div id="res" class="note" style="margin-top:6px"></div>
 
@@ -74,7 +74,7 @@
     (bordi nord e ovest) è usato il modello globale Terrain Tiles a ~30 m.<br>
     Bacino e reticolo calcolati dal DTM (D8, depressioni riempite) con chiusura alla foce di Amalfi:
     sono una delimitazione automatica, non quella ufficiale dell'Autorità di Bacino.<br>
-    Confini comunali: ISTAT generalizzati (openpolis), solo indicativi a questa scala.<br>
+    Confine comunale di Amalfi: OpenStreetMap (relazione 40641), tramite Overture Maps; area 5,75 km².<br>
     Ortofoto: Esri World Imagery, a tile multirisoluzione: il dettaglio aumenta con lo zoom fino al livello 19 (≈ 23 cm/pixel).<br>
     Trascina con il tasto destro (o Ctrl+trascina) per ruotare e inclinare.
   </div>
@@ -118,7 +118,7 @@ const map = new maplibregl.Map({
       },
       basin:   { type: 'geojson', data: 'amalfi3d_dati/data/canneto.geojson' },
       streams: { type: 'geojson', data: 'amalfi3d_dati/data/canneto_reticolo.geojson' },
-      comuni:  { type: 'geojson', data: 'amalfi3d_dati/data/comuni.geojson' }
+      comuni:  { type: 'geojson', data: 'amalfi3d_dati/data/amalfi_confine.geojson', attribution: 'Confine comunale © OpenStreetMap contributors (ODbL)' }
     },
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': '#dfe6ea' } },
@@ -127,7 +127,7 @@ const map = new maplibregl.Map({
       { id: 'hillshade', type: 'hillshade', source: 'demHillshade', layout: { visibility: 'none' },
         paint: { 'hillshade-exaggeration': 0.6, 'hillshade-shadow-color': '#3a3a3a', 'hillshade-highlight-color': '#ffffff' } },
       { id: 'basin-fill', type: 'fill', source: 'basin', paint: { 'fill-color': '#ff2d2d', 'fill-opacity': 0.12 } },
-      { id: 'comuni-line', type: 'line', source: 'comuni', layout: { visibility: 'none' },
+      { id: 'comuni-line', type: 'line', source: 'comuni',
         paint: { 'line-color': '#ffd400', 'line-width': 2, 'line-dasharray': [3, 2] } },
       { id: 'streams', type: 'line', source: 'streams',
         layout: { 'line-cap': 'round', 'line-join': 'round' },

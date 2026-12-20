@@ -8,6 +8,6 @@ e i limiti del bacino del torrente Canneto.
   (Geoportale Nazionale, MASE) unito a 2 m; i vuoti ai bordi nord e ovest sono riempiti con AWS Terrain Tiles (~30 m)
 - `data/canneto.geojson` – limite del bacino (delimitazione automatica D8 con chiusura alla foce di Amalfi, 7,84 km²)
 - `data/canneto_reticolo.geojson` – reticolo idrografico estratto dal DTM (area drenata > 0,08 km²)
-- `data/comuni.geojson` – confini comunali ISTAT generalizzati (openpolis), indicativi
+- `data/amalfi_confine.geojson` – confine comunale di Amalfi (OpenStreetMap, relazione 40641, via Overture Maps, ODbL)
 
 La pagina va servita via http (GitHub Pages o `python3 -m http.server`): aperta come file locale il browser blocca il caricamento delle tile.
