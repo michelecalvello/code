@@ -96,17 +96,17 @@ const map = new maplibregl.Map({
         attribution: 'Ortofoto © Esri, Maxar, Earthstar Geographics'
       },
       dem: {
-        type: 'raster-dem', tiles: ['terrain/{z}/{x}/{y}.png'], encoding: 'mapbox',
+        type: 'raster-dem', tiles: ['amalfi3d_dati/terrain/{z}/{x}/{y}.png'], encoding: 'mapbox',
         tileSize: 256, minzoom: 10, maxzoom: 16, bounds: [14.54, 40.60, 14.62, 40.69],
         attribution: 'DTM LiDAR © MASE – Geoportale Nazionale'
       },
       demHillshade: {
-        type: 'raster-dem', tiles: ['terrain/{z}/{x}/{y}.png'], encoding: 'mapbox',
+        type: 'raster-dem', tiles: ['amalfi3d_dati/terrain/{z}/{x}/{y}.png'], encoding: 'mapbox',
         tileSize: 256, minzoom: 10, maxzoom: 16, bounds: [14.54, 40.60, 14.62, 40.69]
       },
-      basin:   { type: 'geojson', data: 'data/canneto.geojson' },
-      streams: { type: 'geojson', data: 'data/canneto_reticolo.geojson' },
-      comuni:  { type: 'geojson', data: 'data/comuni.geojson' }
+      basin:   { type: 'geojson', data: 'amalfi3d_dati/data/canneto.geojson' },
+      streams: { type: 'geojson', data: 'amalfi3d_dati/data/canneto_reticolo.geojson' },
+      comuni:  { type: 'geojson', data: 'amalfi3d_dati/data/comuni.geojson' }
     },
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': '#dfe6ea' } },

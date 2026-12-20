@@ -3,7 +3,7 @@
 Pagina web (MapLibre GL JS) con il terreno 3D dei territori di Amalfi e Scala, ortofoto Esri World Imagery
 e i limiti del bacino del torrente Canneto.
 
-- `index.html` – la pagina
+- `../amalfi3d.html` – la pagina
 - `terrain/{z}/{x}/{y}.png` – tile di elevazione (codifica Terrain-RGB) z10–16, dal DTM LiDAR 1×1 m e 2×2 m
   (Geoportale Nazionale, MASE) unito a 2 m; i vuoti ai bordi nord e ovest sono riempiti con AWS Terrain Tiles (~30 m)
 - `data/canneto.geojson` – limite del bacino (delimitazione automatica D8 con chiusura alla foce di Amalfi, 7,84 km²)
