@@ -250,7 +250,7 @@ function build(){
   first.labels.forEach(L=>{const el=document.createElement('div');el.className='lab'+(L.n==='Rione Sanità'?' s':'');el.textContent=L.n==='Foce'?'Sbocco a mare':L.n;view.appendChild(el);
     labs.push({n:L.n,el,z:0,ok:true,p:new THREE.Vector3()})});
   controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.49;
-  useDS(DS.lid?'lid':'tin');oblique();resize();load.remove();
+  useDS(DS.lid?'lid':'tin');top_();resize();load.remove();
   new ResizeObserver(resize).observe(view);
   renderer.setAnimationLoop(tick);
 }
