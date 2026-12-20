@@ -72,8 +72,8 @@
   <div class="note">
     Terreno: DTM LiDAR 1×1 m e 2×2 m (Geoportale Nazionale, MASE), unito e ricampionato a 2 m; dove il LiDAR manca
     (bordi nord e ovest) è usato il modello globale Terrain Tiles a ~30 m.<br>
-    Bacino e reticolo calcolati dal DTM (D8, depressioni riempite) con chiusura alla foce di Amalfi:
-    sono una delimitazione automatica, non quella ufficiale dell'Autorità di Bacino.<br>
+    Bacino del Canneto (chiusura alla foce di Amalfi) e reticolo idrografico (bacino e intero comune di Amalfi) calcolati dal DTM
+    (D8, depressioni riempite): sono una delimitazione automatica, non quella ufficiale dell'Autorità di Bacino.<br>
     Confine comunale di Amalfi: OpenStreetMap (relazione 40641), tramite Overture Maps; area 5,75 km².<br>
     Ortofoto: Esri World Imagery, a tile multirisoluzione: il dettaglio aumenta con lo zoom fino al livello 19 (≈ 23 cm/pixel).<br>
     Trascina con il tasto destro (o Ctrl+trascina) per ruotare e inclinare.
@@ -117,7 +117,7 @@ const map = new maplibregl.Map({
         tileSize: 256, minzoom: 10, maxzoom: 16, bounds: [14.54, 40.60, 14.62, 40.69]
       },
       basin:   { type: 'geojson', data: 'amalfi3d_dati/data/canneto.geojson' },
-      streams: { type: 'geojson', data: 'amalfi3d_dati/data/canneto_reticolo.geojson' },
+      streams: { type: 'geojson', data: 'amalfi3d_dati/data/reticolo.geojson' },
       comuni:  { type: 'geojson', data: 'amalfi3d_dati/data/amalfi_confine.geojson', attribution: 'Confine comunale © OpenStreetMap contributors (ODbL)' }
     },
     layers: [
