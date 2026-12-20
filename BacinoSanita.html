@@ -330,7 +330,7 @@ function build(){
   // places of the neighbourhood: map coordinates in metres from the view centre (x east, z south), from Wikipedia/Wikidata
   [['Cimitero delle Fontanelle',495.7,805.2],['Basilica di Santa Maria della Sanità',1353.5,657.8],
    ['Basilica di San Severo fuori le mura',1562.6,518.1],['Santa Maria Maddalena ai Cristallini',1719.4,577.8],
-   ['Ipogeo dei Cristallini',1781.6,852.8],['Misericordiella',1906.5,1014.7]].forEach(([n,wx,wz])=>{
+   ['Ipogeo dei Cristallini',1781.6,852.8],['Chiesa di Santa Maria dei Vergini',1843.1,918.2],['Misericordiella',1906.5,1014.7],['Chiesa di Santa Maria dei Miracoli',1969.0,717.8]].forEach(([n,wx,wz])=>{
     const el=document.createElement('div');el.className='lab pl';el.textContent=n;view.appendChild(el);
     labs.push({n,el,z:0,ok:true,pl:true,wx,wz,p:new THREE.Vector3()})});
   controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.49;
