@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rione Sanità e il suo bacino in 3D</title>
-<meta name="claude:search" content="Mappa 3D interattiva del rilievo del Rione Sanità a Napoli e del bacino idrografico che lo contiene, con la foto aerea della città stesa sopra. Si sceglie il modello del terreno (LiDAR 1–2 m del Ministero dell'Ambiente o TINITALY 10 m), si ruota, si sposta e si ingrandisce il modello anche con i tasti a schermo, si regola l'esagerazione verticale e si accendono confini, reticolo ed etichette. Stile da carta topografica notturna.">
+<title>Il bacino idrologico dei Vergini</title>
+<meta name="claude:search" content="Il bacino idrologico dei Vergini: mappa 3D interattiva del rilievo del Rione Sanità a Napoli e del bacino idrografico che lo contiene, con la foto aerea della città stesa sopra. Si sceglie il modello del terreno (LiDAR 1–2 m del Ministero dell'Ambiente o TINITALY 10 m), si ruota, si sposta e si ingrandisce il modello anche con i tasti a schermo, si regola l'esagerazione verticale e si accendono confini, reticolo ed etichette. Stile da carta topografica notturna.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -22,16 +22,16 @@ a{color:var(--blu)}
 <style>
 header{padding:22px 0 14px}
 header h1{font-size:clamp(28px,4.4vw,46px)}
-header p{margin:8px 0 0;color:var(--mut);max-width:75ch}
+header p{margin:8px 0 0;color:var(--mut)}
 </style>
 <header class="wrap">
-  <h1 id="ttl">Il vallone della Sanità drena 3,62 km² di collina</h1>
-  <p>Modello 3D del terreno tra Camaldoli, Arenella, Colli Aminei, Capodimonte e il mare. In giallo tufo il bacino del vallone fino alle Vergini, in bianco il bacino completo fino alla foce. Puoi confrontare il DEM LiDAR con il TINITALY.</p>
+  <h1>Il bacino idrologico dei Vergini</h1>
+  <p>Modelli 3D del terreno (derivati da due fonti a scala diversa) tra Camaldoli, Arenella, Colli Aminei, Capodimonte e il mare. Per entrambi i modelli, in giallo tufo è evidenziato il bacino del vallone fino alla zona dei Vergini, in bianco il bacino completo fino alla foce.</p>
 </header>
 
 <style>
-.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
-@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.stage{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.stage aside{order:2}}
 #view{position:relative;height:min(74vh,700px);min-height:380px;background:radial-gradient(circle at 50% 30%,#1d2631,#0b0e12);border-radius:10px;overflow:hidden;touch-action:none}
 #view canvas{display:block}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);text-align:center;padding:16px}
@@ -39,10 +39,10 @@ header p{margin:8px 0 0;color:var(--mut);max-width:75ch}
 .lab::after{content:"";display:block;width:1px;height:16px;background:#fff;margin:2px auto 0;opacity:.8}
 .lab.s{color:var(--tufo)}
 .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut)}
-.nav{position:absolute;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px) 10px 44px;gap:4px;z-index:2}
-.nav button{width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:50%;background:rgba(23,29,37,.85);font-size:20px;line-height:1;box-shadow:0 1px 4px #0008}
+.nav{position:absolute;right:10px;top:10px;display:grid;grid-template-columns:repeat(3,32px);grid-template-rows:repeat(3,32px) 6px 32px;gap:3px;z-index:2}
+.nav button{width:32px;height:32px;min-height:32px;margin:0;padding:0;border-radius:50%;background:rgba(23,29,37,.85);font-size:15px;line-height:1;box-shadow:0 1px 4px #0008}
 .nav button:hover{background:#2d3946}
-.nav .up{grid-area:1/2}.nav .lt{grid-area:2/1}.nav .ct{grid-area:2/2;font-size:15px}.nav .rt{grid-area:2/3}.nav .dn{grid-area:3/2}
+.nav .up{grid-area:1/2}.nav .lt{grid-area:2/1}.nav .ct{grid-area:2/2;font-size:12px}.nav .rt{grid-area:2/3}.nav .dn{grid-area:3/2}
 .nav .zi{grid-area:5/1}.nav .zo{grid-area:5/3}
 @media(max-width:600px){.hint{display:none}}
 aside{background:var(--panel);border-radius:10px;padding:16px}
@@ -57,6 +57,7 @@ aside{background:var(--panel);border-radius:10px;padding:16px}
 .kpi b{display:block;font:600 26px/1.1 "Space Grotesk",sans-serif}
 .kpi b.t{color:var(--tufo)}
 .kpi span{font-size:13px;color:var(--mut)}
+.kpi .w2{grid-column:1/-1}
 label.row{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 label.row[hidden]{display:none}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--tufo)}
@@ -68,6 +69,29 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tufo);outline-o
 .rl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
 </style>
 <section class="wrap stage">
+  <aside>
+    <div class="seg" role="radiogroup" aria-label="Modello del terreno">
+      <input type="radio" name="dem" id="dl" value="lid" checked><label for="dl">LiDAR MASE<small>1–2 m, mostrato a 8 m</small></label>
+      <input type="radio" name="dem" id="dt" value="tin"><label for="dt">TINITALY<small>10 m, INGV</small></label>
+    </div>
+    <p class="dsnote" id="dsn"></p>
+    <div class="kpi">
+      <div><b class="t" id="k2">–</b><span>bacino fino ai Vergini</span></div>
+      <div><b id="k1">–</b><span>bacino completo fino al mare</span></div>
+      <div class="w2"><b id="k3">–</b><span>quota massima del bacino completo</span></div>
+    </div>
+    <label for="ex">Esagerazione verticale: <b id="exv">2×</b></label>
+    <input id="ex" type="range" min="1" max="5" step="0.5" value="2">
+    <label class="row"><input id="co" type="checkbox" checked>Ortofoto 2012 della città</label>
+    <label class="row"><input id="cb" type="checkbox" checked><span class="sw" style="background:#fff"></span>Bacino completo</label>
+    <label class="row"><input id="cs" type="checkbox" checked><span class="sw" style="background:var(--tufo)"></span>Bacino fino ai Vergini</label>
+    <label class="row"><input id="cr" type="checkbox" checked><span class="sw" style="background:var(--blu)"></span>Reticolo di drenaggio</label>
+    <label class="row" id="rg"><input id="cg" type="checkbox"><span class="sw" style="background:var(--mag)"></span>Zone senza LiDAR (TINITALY)</label>
+    <label class="row"><input id="cl" type="checkbox" checked>Etichette</label>
+    <div class="ramp"></div><div class="rl"><span>0 m</span><span>150</span><span>300</span><span>460 m</span></div>
+    <button id="top">Vista dall'alto</button>
+    <button id="obl">Vista prospettica</button>
+  </aside>
   <div id="view"><div id="load">Caricamento dei modelli del terreno…</div><div class="hint">Trascina per ruotare · rotella o pizzico per zoom · tasto destro o frecce per spostare</div>
   <div class="nav" aria-label="Navigazione">
     <button class="up" data-m="0,1" aria-label="Sposta avanti" title="Avanti">↑</button>
@@ -78,45 +102,29 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tufo);outline-o
     <button class="zi" data-z="0.8" aria-label="Zoom avanti" title="Zoom +">+</button>
     <button class="zo" data-z="1.25" aria-label="Zoom indietro" title="Zoom −">−</button>
   </div></div>
-  <aside>
-    <div class="seg" role="radiogroup" aria-label="Modello del terreno">
-      <input type="radio" name="dem" id="dl" value="lid" checked><label for="dl">LiDAR MASE<small>1–2 m, mostrato a 8 m</small></label>
-      <input type="radio" name="dem" id="dt" value="tin"><label for="dt">TINITALY<small>10 m, INGV</small></label>
-    </div>
-    <p class="dsnote" id="dsn"></p>
-    <div class="kpi">
-      <div><b class="t" id="k2">–</b><span>bacino del vallone fino alle Vergini</span></div>
-      <div><b id="k1">–</b><span>bacino completo fino al mare</span></div>
-      <div><b id="k3">–</b><span>quota massima del bacino completo</span></div>
-      <div><b id="k4">–</b><span>percorso Sanità → mare</span></div>
-    </div>
-    <label for="ex">Esagerazione verticale: <b id="exv">2×</b></label>
-    <input id="ex" type="range" min="1" max="5" step="0.5" value="2">
-    <label class="row"><input id="co" type="checkbox" checked>Ortofoto 2012 della città</label>
-    <label class="row"><input id="cb" type="checkbox" checked><span class="sw" style="background:#fff"></span>Bacino completo</label>
-    <label class="row"><input id="cs" type="checkbox" checked><span class="sw" style="background:var(--tufo)"></span>Bacino del vallone (Vergini)</label>
-    <label class="row"><input id="cr" type="checkbox" checked><span class="sw" style="background:var(--blu)"></span>Reticolo di drenaggio</label>
-    <label class="row" id="rg"><input id="cg" type="checkbox"><span class="sw" style="background:var(--mag)"></span>Zone senza LiDAR (TINITALY)</label>
-    <label class="row"><input id="cl" type="checkbox" checked>Etichette</label>
-    <div class="ramp"></div><div class="rl"><span>0 m</span><span>150</span><span>300</span><span>460 m</span></div>
-    <button id="top">Vista dall'alto</button>
-    <button id="obl">Vista prospettica</button>
-  </aside>
 </section>
 
 <style>
-.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px;padding:34px 16px 16px}
+.info{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding:8px 16px 56px}
 .info h2{font-size:22px;margin-bottom:8px}
 .info p,.info li{color:#cfd6dd}
 .info ul{padding-left:20px;margin:0}
 .src{font-size:14px;color:var(--mut)}
-.cmp{padding:8px 16px 48px}
+.cmp{padding:34px 16px 28px}
 .cmp h2{font-size:22px;margin-bottom:12px}
 .bars{display:grid;gap:10px;max-width:760px}
 .bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
 .bar i{display:block;height:22px;border-radius:4px;position:relative}
 .bar i span{position:absolute;left:8px;top:1px;font-style:normal;font-weight:600;color:#10141a}
 </style>
+<section class="wrap cmp">
+  <h2>Bacino fino ai Vergini: confronto tra i due DEM</h2>
+  <div class="bars">
+    <div class="bar"><span>Comune ai due DEM</span><i style="width:68.5%;background:var(--tufo)"><span>3,53 km²</span></i></div>
+    <div class="bar"><span>Solo TINITALY</span><i style="width:31.5%;background:#8a96a3"><span>1,62 km²</span></i></div>
+    <div class="bar"><span>Solo LiDAR</span><i style="width:3%;min-width:70px;background:var(--blu)"><span>0,09 km²</span></i></div>
+  </div>
+</section>
 <section class="wrap info">
   <div>
     <h2>Come scorre l'acqua</h2>
@@ -135,16 +143,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tufo);outline-o
   </div>
   <div>
     <h2>Limiti</h2>
-    <p>Il bacino è quello <i>morfologico</i>. In città l'acqua segue fogne, strade e muri, e il DTM toglie edifici e ponti. Il bacino del vallone fino alle Vergini è solido: è coperto al 100 % dal LiDAR 1 m. Il bacino completo invece dipende da come la piana quasi piatta tra Vergini, via Foria e Carlo III instrada l'acqua, e i due DEM lo fanno in modo diverso.</p>
+    <p>Il bacino è quello <i>morfologico</i>. In città l'acqua segue fogne, strade e muri, e il DTM toglie edifici e ponti. Il bacino fino ai Vergini è solido: è coperto al 100 % dal LiDAR 1 m. Il bacino completo invece dipende da come la piana quasi piatta tra Vergini, via Foria e Carlo III instrada l'acqua, e i due DEM lo fanno in modo diverso.</p>
     <p>Il 30 % del bacino LiDAR completo (Camaldoli e la parte ovest) è coperto solo da TINITALY. Il riempimento ha colmato una conca chiusa profonda circa 24 m a nord del rione (40,8627 N, 14,2539 E), probabilmente una cava o una corte nel tufo.</p>
-  </div>
-</section>
-<section class="wrap cmp">
-  <h2>Bacino del vallone: confronto tra i due DEM</h2>
-  <div class="bars">
-    <div class="bar"><span>Comune ai due DEM</span><i style="width:68.5%;background:var(--tufo)"><span>3,53 km²</span></i></div>
-    <div class="bar"><span>Solo TINITALY</span><i style="width:31.5%;background:#8a96a3"><span>1,62 km²</span></i></div>
-    <div class="bar"><span>Solo LiDAR</span><i style="width:3%;min-width:70px;background:var(--blu)"><span>0,09 km²</span></i></div>
   </div>
 </section>
 
@@ -184,9 +184,14 @@ function bake(d){ // relief colours and grey hillshade, once per DEM
   }
   rel.getContext('2d').putImageData(a,0,0);shd.getContext('2d').putImageData(b,0,0);d.rel=rel;d.shd=shd;
 }
+function thick(d){ // yellow border widened to 3 cells, once per DEM
+  if(d.yb)return d.yb;const w=d.W,h=d.H,F_=d.F,y=new Uint8Array(w*h);
+  for(let r=0;r<h;r++)for(let c=0;c<w;c++)if(F_[r*w+c]&16)for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const rr=r+a,cc=c+b;if(rr>=0&&cc>=0&&rr<h&&cc<w)y[rr*w+cc]=1}
+  return d.yb=y;
+}
 function paint(){
   if(!cur)return;
-  const d=DS[cur],showB=$('cb').checked,showS=$('cs').checked,showR=$('cr').checked,showG=$('cg').checked&&cur==='lid',useO=$('co').checked&&ortho;
+  const d=DS[cur],YB=thick(d),showB=$('cb').checked,showS=$('cs').checked,showR=$('cr').checked,showG=$('cg').checked&&cur==='lid',useO=$('co').checked&&ortho;
   ovl=layer();const o=ovl.getContext('2d').createImageData(W,H),p=o.data;
   for(let i=0;i<W*H;i++){
     const f=F[i];let k=null;
@@ -194,9 +199,8 @@ function paint(){
     if(showS&&(f&2)&&!useO)k=[227,181,74,40];
     if(showG&&(f&128)&&!(f&4))k=[255,95,162,useO?95:110];
     if(showR&&(f&32))k=[95,180,255,useO?210:255];
-    if(showR&&(f&64))k=[40,140,255,255];
     if(showB&&(f&8))k=[255,255,255,255];
-    if(showS&&(f&16))k=[227,181,74,255];
+    if(showS&&YB[i])k=[227,181,74,255];
     if(k)p.set(k,i*4);
   }
   ovl.getContext('2d').putImageData(o,0,0);
@@ -227,8 +231,7 @@ function useDS(key){
   bake(d);paint();setEx(EX);
   const s=d.stats;
   $('k1').textContent=nf(s.basin.area)+' km²';$('k2').textContent=nf(s.sub.area)+' km²';
-  $('k3').textContent=nf(s.basin.zmax,0)+' m';$('k4').textContent=nf(d.path,1)+' km';
-  $('ttl').textContent='Il vallone della Sanità drena '+nf(s.sub.area)+' km² di collina';
+  $('k3').textContent=nf(s.basin.zmax,0)+' m';
   $('dsn').textContent=NOTE[key];$('rg').hidden=key!=='lid';
 }
 function build(){
