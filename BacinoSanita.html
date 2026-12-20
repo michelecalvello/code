@@ -20,9 +20,9 @@ a{color:var(--blu)}
 <body>
 
 <style>
-header{padding:22px 0 14px}
+header.wrap{padding:40px 16px 16px}
 header h1{font-size:clamp(28px,4.4vw,46px)}
-header p{margin:8px 0 0;color:var(--mut)}
+header p{margin:10px 0 0;color:var(--mut);font-size:14px;line-height:1.5}
 </style>
 <header class="wrap">
   <h1>Il bacino idrologico dei Vergini</h1>
@@ -30,35 +30,40 @@ header p{margin:8px 0 0;color:var(--mut)}
 </header>
 
 <style>
-.stage{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}.stage aside{order:2}}
-#view{position:relative;height:min(74vh,700px);min-height:380px;background:radial-gradient(circle at 50% 30%,#1d2631,#0b0e12);border-radius:10px;overflow:hidden;touch-action:none}
+.stage{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:stretch}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}#view{height:min(70vh,560px)}.stage aside{order:2}}
+#view{position:relative;min-height:560px;background:radial-gradient(circle at 50% 30%,#1d2631,#0b0e12);border-radius:10px;overflow:hidden;touch-action:none}
 #view canvas{display:block}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);text-align:center;padding:16px}
 .lab{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font:600 13px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
 .lab::after{content:"";display:block;width:1px;height:16px;background:#fff;margin:2px auto 0;opacity:.8}
 .lab.s{color:var(--tufo)}
-.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut)}
+.hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mut)}
+.north{position:absolute;left:10px;top:10px;width:40px;height:40px;min-height:40px;margin:0;padding:0;border-radius:50%;background:rgba(23,29,37,.85);box-shadow:0 1px 4px #0008;z-index:2;display:grid;place-items:center}
+.north svg{width:30px;height:30px;transition:transform .05s linear}
+.scale{position:absolute;left:12px;bottom:34px;font:600 12px Inter,sans-serif;color:#fff;text-shadow:0 1px 2px #000;z-index:2}
+.scale i{display:block;height:6px;border:2px solid #fff;border-top:0;margin-top:3px;box-shadow:0 1px 2px #0009}
+.scale[hidden]{display:none}
 .nav{position:absolute;right:10px;top:10px;display:grid;grid-template-columns:repeat(3,32px);grid-template-rows:repeat(3,32px) 6px 32px;gap:3px;z-index:2}
 .nav button{width:32px;height:32px;min-height:32px;margin:0;padding:0;border-radius:50%;background:rgba(23,29,37,.85);font-size:15px;line-height:1;box-shadow:0 1px 4px #0008}
 .nav button:hover{background:#2d3946}
 .nav .up{grid-area:1/2}.nav .lt{grid-area:2/1}.nav .ct{grid-area:2/2;font-size:12px}.nav .rt{grid-area:2/3}.nav .dn{grid-area:3/2}
 .nav .zi{grid-area:5/1}.nav .zo{grid-area:5/3}
 @media(max-width:600px){.hint{display:none}}
-aside{background:var(--panel);border-radius:10px;padding:16px}
+aside{background:var(--panel);border-radius:10px;padding:14px;font-size:14px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:#0e1319;border-radius:10px;padding:4px;gap:4px;margin-bottom:6px}
 .seg input{position:absolute;opacity:0;pointer-events:none}
-.seg label{display:flex;flex-direction:column;justify-content:center;min-height:52px;padding:6px 10px;border-radius:7px;cursor:pointer;font-weight:600;font-size:15px;line-height:1.2}
-.seg label small{font-weight:400;font-size:13px;color:var(--mut)}
+.seg label{display:flex;flex-direction:column;justify-content:center;min-height:46px;padding:5px 10px;border-radius:7px;cursor:pointer;font-weight:600;font-size:14px;line-height:1.2}
+.seg label small{font-weight:400;font-size:12px;color:var(--mut)}
 .seg input:checked+label{background:#2a3542;box-shadow:inset 0 0 0 1px var(--tufo)}
 .seg input:focus-visible+label{outline:2px solid var(--tufo);outline-offset:2px}
 .dsnote{font-size:13px;color:var(--mut);margin:0 0 14px}
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;margin-bottom:14px}
-.kpi b{display:block;font:600 26px/1.1 "Space Grotesk",sans-serif}
+.kpi b{display:block;font:600 21px/1.1 "Space Grotesk",sans-serif}
 .kpi b.t{color:var(--tufo)}
-.kpi span{font-size:13px;color:var(--mut)}
+.kpi span{font-size:12px;color:var(--mut)}
 .kpi .w2{grid-column:1/-1}
-label.row{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+label.row{display:flex;align-items:center;gap:9px;min-height:36px;cursor:pointer}
 label.row[hidden]{display:none}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--tufo)}
 input[type=range]{width:100%;accent-color:var(--tufo);height:32px}
@@ -71,7 +76,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tufo);outline-o
 <section class="wrap stage">
   <aside>
     <div class="seg" role="radiogroup" aria-label="Modello del terreno">
-      <input type="radio" name="dem" id="dl" value="lid" checked><label for="dl">LiDAR MASE<small>1–2 m, mostrato a 8 m</small></label>
+      <input type="radio" name="dem" id="dl" value="lid" checked><label for="dl">LiDAR<small>1–2 m, MASE</small></label>
       <input type="radio" name="dem" id="dt" value="tin"><label for="dt">TINITALY<small>10 m, INGV</small></label>
     </div>
     <p class="dsnote" id="dsn"></p>
@@ -92,7 +97,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tufo);outline-o
     <button id="top">Vista dall'alto</button>
     <button id="obl">Vista prospettica</button>
   </aside>
-  <div id="view"><div id="load">Caricamento dei modelli del terreno…</div><div class="hint">Trascina per ruotare · rotella o pizzico per zoom · tasto destro o frecce per spostare</div>
+  <div id="view"><div id="load">Caricamento dei modelli del terreno…</div><button class="north" id="north" aria-label="Orienta la mappa a nord" title="Orienta a nord"><svg id="nsvg" viewBox="-15 -15 30 30" aria-hidden="true"><path d="M0-13 5 1 0-2-5 1Z" fill="#e3b54a"/><text x="0" y="11" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">N</text></svg></button><div class="scale" id="scale" hidden><span id="scl">500 m</span><i id="sbar" style="width:100px"></i></div><div class="hint">Trascina per ruotare · rotella o pizzico per zoom · tasto destro o frecce per spostare</div>
   <div class="nav" aria-label="Navigazione">
     <button class="up" data-m="0,1" aria-label="Sposta avanti" title="Avanti">↑</button>
     <button class="lt" data-m="-1,0" aria-label="Sposta a sinistra" title="Sinistra">←</button>
@@ -128,8 +133,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tufo);outline-o
 <section class="wrap info">
   <div>
     <h2>Come scorre l'acqua</h2>
-    <p><b>Con il LiDAR</b> il vallone della Sanità raccoglie 3,62 km²: Colli Aminei, la parte alta dell'Arenella, il versante ovest di Capodimonte e Materdei. Esce alle Vergini a circa 39 m. Da lì il deflusso calcolato piega verso via Foria e piazza Carlo III, si unisce al compluvio che scende dal pianoro di Capodimonte e arriva al mare nella zona del Mercato. Il bacino completo diventa così di 16,4 km² e risale fino a Camaldoli.</p>
-    <p><b>Con TINITALY</b> il vallone raccoglie 5,16 km², perché a 10 m anche il versante tra Arenella e Vomero (circa 1,25 km²) sembra scendere verso Materdei e la Sanità. Il LiDAR lo manda invece a sud, verso il centro e il porto. A valle delle Vergini, nella pianura quasi piatta, a 10 m l'acqua della Sanità andrebbe dritta al Mercato e il compluvio di Capodimonte arriverebbe al mare da solo, circa 1 km più a est. Per avere un bacino confrontabile con quello LiDAR, a TINITALY sono stati imposti i collettori principali ricavati dal LiDAR a valle delle Vergini. Così le due correnti confluiscono a piazza Carlo III e il bacino completo arriva allo stesso sbocco: 17,8 km², fino a Camaldoli. I due bacini completi coincidono per 16,2 km².</p>
+    <p>Con il LiDAR il bacino idrologico è esteso 3,62 km² e comprende: i Colli Aminei, la parte alta dell'Arenella, il versante ovest di Capodimonte e Materdei. Finisce ai Vergini a circa 39 m. Da lì il deflusso confluisce in via Foria e si unisce al compluvio che scende dal pianoro di Capodimonte, arrivando al mare nella zona di Piazza Mercato. Il bacino completo (16,4 km²) risale fino ai Camaldoli. Con TINITALY il bacino fino ai Vergini è di 5,16 km², perché anche il versante tra Arenella e Vomero (circa 1,25 km²) sembra scendere verso Materdei e la Sanità. Il LiDAR lo manda invece a sud, verso il centro e il porto.</p>
   </div>
   <div>
     <h2>Dati e metodo</h2>
@@ -143,8 +147,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tufo);outline-o
   </div>
   <div>
     <h2>Limiti</h2>
-    <p>Il bacino è quello <i>morfologico</i>. In città l'acqua segue fogne, strade e muri, e il DTM toglie edifici e ponti. Il bacino fino ai Vergini è solido: è coperto al 100 % dal LiDAR 1 m. Il bacino completo invece dipende da come la piana quasi piatta tra Vergini, via Foria e Carlo III instrada l'acqua. Per TINITALY questo tratto è imposto dal LiDAR, non ricavato dai suoi dati.</p>
-    <p>Il 30 % del bacino LiDAR completo (Camaldoli e la parte ovest) è coperto solo da TINITALY. Il riempimento ha colmato una conca chiusa profonda circa 24 m a nord del rione (40,8627 N, 14,2539 E), probabilmente una cava o una corte nel tufo.</p>
+    <p>Il bacino è quello <i>morfologico</i>. In città l'acqua segue fogne, strade e muri, e il DTM toglie edifici e ponti. Il bacino fino ai Vergini è solido: è coperto al 100 % dal LiDAR 1 m. Il bacino completo invece dipende da come la piana quasi piatta tra Vergini, via Foria e Carlo III instrada l'acqua. Per TINITALY questo tratto è imposto dal LiDAR, non ricavato dai suoi dati. Il 30 % del bacino LiDAR completo (Camaldoli e la parte ovest) è coperto solo da TINITALY. Il riempimento ha colmato una conca chiusa profonda circa 24 m a nord del rione (40,8627 N, 14,2539 E), probabilmente una cava o una corte nel tufo.</p>
   </div>
 </section>
 
@@ -256,7 +259,20 @@ function oblique(){const s=sanita(),x=s?s.p.x:0,z=s?s.p.z:0;camera.position.set(
 function top_(){camera.position.set(0,8200,1);controls.target.set(0,0,0);controls.update()}
 function resize(){const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
 const v=new THREE.Vector3();
-function tick(){controls.update();renderer.render(scene,camera);
+const sph=new THREE.Spherical(),NICE=[10,20,50,100,200,250,500,1000,2000,5000];
+function overlays(){
+  off.subVectors(camera.position,controls.target);sph.setFromVector3(off);
+  $('nsvg').style.transform='rotate('+(sph.theta*180/Math.PI)+'deg)';
+  const topv=sph.phi<0.17,sc=$('scale');sc.hidden=!topv;if(!topv)return;
+  const mpp=2*off.length()*Math.tan(camera.fov*Math.PI/360)/view.clientHeight; // metres per pixel at the centre
+  let L=NICE[0];for(const n of NICE)if(n/mpp<=130)L=n;
+  $('sbar').style.width=(L/mpp)+'px';$('scl').textContent=L>=1000?(L/1000).toLocaleString('it-IT')+' km':L+' m';
+}
+function north(){ // keep distance and tilt, turn so that north is up
+  off.subVectors(camera.position,controls.target);sph.setFromVector3(off);sph.theta=0;
+  off.setFromSpherical(sph);camera.position.copy(controls.target).add(off);controls.update();
+}
+function tick(){controls.update();renderer.render(scene,camera);overlays();
   const show=$('cl').checked,w=view.clientWidth,h=view.clientHeight;
   labs.forEach(l=>{v.copy(l.p).project(camera);const on=show&&l.ok&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
     l.el.style.display=on?'block':'none';if(on){l.el.style.left=((v.x+1)/2*w)+'px';l.el.style.top=((1-v.y)/2*h)+'px'}})}
@@ -292,7 +308,7 @@ document.querySelectorAll('.nav button[data-m],.nav button[data-z]').forEach(b=>
   ['pointerup','pointerleave','pointercancel','blur'].forEach(x=>b.addEventListener(x,stop));
   b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}});
 });
-$('ctr').addEventListener('click',centre);
+$('ctr').addEventListener('click',centre);$('north').addEventListener('click',north);
 addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||''))return;
   const k={ArrowUp:[0,1],ArrowDown:[0,-1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
