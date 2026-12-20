@@ -36,6 +36,10 @@
   <h1>Amalfi e Scala in 3D</h1>
   <div>Terreno da DTM LiDAR e ortofoto, con i limiti del bacino del torrente Canneto.</div>
 
+  <h2>Vista</h2>
+  <label><input type="radio" name="mode" value="3d" checked> 3D</label>
+  <label><input type="radio" name="mode" value="2d"> Pianta (2D, dall'alto)</label>
+
   <h2>Livelli</h2>
   <label><input type="radio" name="base" value="ortho" checked> Ortofoto</label>
   <label><input type="radio" name="base" value="hillshade"> Rilievo ombreggiato (LiDAR)</label>
@@ -43,14 +47,17 @@
   <label><input type="checkbox" id="lyr-streams" checked> <span class="sw" style="border-color:#38b6ff"></span> Reticolo idrografico (da DTM)</label>
   <label><input type="checkbox" id="lyr-comuni"> <span class="sw" style="border-color:#ffd400;border-top-style:dashed"></span> Confini comunali (indicativi)</label>
 
+  <div id="res" class="note" style="margin-top:6px"></div>
+
+  <div id="exagbox">
   <h2>Esagerazione verticale: <span id="exv">1.3</span>×</h2>
   <input type="range" id="exag" min="1" max="2.5" step="0.1" value="1.3">
+  </div>
 
   <h2>Viste</h2>
   <div class="btns">
     <button data-view="basin">Bacino</button>
     <button data-view="amalfi">Amalfi</button>
-    <button data-view="scala">Scala</button>
     <button data-view="ferriere">Valle alta</button>
   </div>
 
@@ -68,7 +75,7 @@
     Bacino e reticolo calcolati dal DTM (D8, depressioni riempite) con chiusura alla foce di Amalfi:
     sono una delimitazione automatica, non quella ufficiale dell'Autorità di Bacino.<br>
     Confini comunali: ISTAT generalizzati (openpolis), solo indicativi a questa scala.<br>
-    Ortofoto: Esri World Imagery.<br>
+    Ortofoto: Esri World Imagery, a tile multirisoluzione: il dettaglio aumenta con lo zoom fino al livello 19 (≈ 23 cm/pixel).<br>
     Trascina con il tasto destro (o Ctrl+trascina) per ruotare e inclinare.
   </div>
 </div>
@@ -77,9 +84,14 @@
 const VIEWS = {
   basin:    { center: [14.585, 40.650], zoom: 13.4, pitch: 62, bearing: -25 },
   amalfi:   { center: [14.6025, 40.6345], zoom: 16, pitch: 65, bearing: -20 },
-  scala:    { center: [14.6065, 40.6550], zoom: 15.6, pitch: 62, bearing: 230 },
   ferriere: { center: [14.577, 40.659], zoom: 14.3, pitch: 62, bearing: -40 }
 };
+
+// Su schermi ad alta densità (retina) si chiedono tile di un livello più dettagliato,
+// così l'ortofoto resta nitida; il livello delle tile segue sempre lo zoom.
+const HIDPI = (window.devicePixelRatio || 1) > 1.25;
+const ORTHO_TILE = HIDPI ? 128 : 256;
+const ORTHO_MAXZOOM = 19;
 
 const map = new maplibregl.Map({
   container: 'map',
@@ -92,7 +104,7 @@ const map = new maplibregl.Map({
       ortho: {
         type: 'raster',
         tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-        tileSize: 256, maxzoom: 19,
+        tileSize: ORTHO_TILE, maxzoom: ORTHO_MAXZOOM,
         attribution: 'Ortofoto © Esri, Maxar, Earthstar Geographics'
       },
       dem: {
@@ -154,8 +166,43 @@ exag.addEventListener('input', () => {
   map.setTerrain({ source: 'dem', exaggeration: +exag.value });
 });
 
-document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () =>
-  map.flyTo({ ...VIEWS[b.dataset.view], duration: 2500, essential: true })));
+let mode = '3d';
+const exagBox = document.getElementById('exagbox');
+function setMode(m) {
+  mode = m;
+  if (m === '2d') {
+    map.setTerrain(null);
+    map.setMaxPitch(0);
+    map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
+    map.easeTo({ pitch: 0, bearing: 0, duration: 1200 });
+    exagBox.style.display = 'none';
+  } else {
+    map.setMaxPitch(80);
+    map.dragRotate.enable(); map.touchZoomRotate.enableRotation(); map.keyboard.enableRotation();
+    map.setTerrain({ source: 'dem', exaggeration: +exag.value });
+    map.easeTo({ pitch: 60, bearing: -25, duration: 1500 });
+    exagBox.style.display = '';
+  }
+}
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', e => setMode(e.target.value)));
+
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+  const v = { ...VIEWS[b.dataset.view] };
+  if (mode === '2d') { v.pitch = 0; v.bearing = 0; v.zoom += 0.4; }
+  map.flyTo({ ...v, duration: 2500, essential: true });
+}));
+
+// Risoluzione a terra dell'ortofoto al livello di zoom corrente
+const resEl = document.getElementById('res');
+function updateRes() {
+  const z = map.getZoom(), lat = map.getCenter().lat;
+  const tz = Math.min(ORTHO_MAXZOOM, Math.max(0, Math.round(z + (HIDPI ? 1 : 0))));
+  const m = 40075016.686 * Math.cos(lat * Math.PI / 180) / (256 * 2 ** tz);
+  const txt = m < 1 ? `${Math.round(m * 100)} cm` : `${m.toFixed(1).replace('.', ',')} m`;
+  resEl.textContent = `Zoom ${z.toFixed(1).replace('.', ',')} · ortofoto livello ${tz} ≈ ${txt}/pixel` +
+    (z + (HIDPI ? 1 : 0) > ORTHO_MAXZOOM + 0.5 ? ' (massimo dettaglio disponibile)' : '');
+}
+map.on('move', updateRes); map.on('load', updateRes);
 
 map.on('click', 'basin-fill', e => {
   const p = e.features[0].properties;
