@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amalfi e Scala in 3D: bacino del torrente Canneto</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #map { position: absolute; inset: 0; }
+  .panel {
+    position: absolute; top: 12px; left: 12px; width: 290px; max-height: calc(100% - 24px); overflow: auto;
+    background: rgba(255,255,255,.94); border-radius: 10px; padding: 14px 16px; box-shadow: 0 2px 12px rgba(0,0,0,.25);
+    font-size: 13px; line-height: 1.45; color: #222;
+  }
+  .panel h1 { font-size: 16px; margin: 0 0 4px; }
+  .panel h2 { font-size: 13px; margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .04em; color: #555; }
+  .panel label { display: flex; align-items: center; gap: 8px; margin: 4px 0; cursor: pointer; }
+  .panel input[type=range] { width: 100%; }
+  .sw { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: middle; }
+  .stats td { padding: 1px 8px 1px 0; }
+  .note { font-size: 11px; color: #666; margin-top: 12px; }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btns button { flex: 1; padding: 5px 6px; border: 1px solid #bbb; border-radius: 6px; background: #f6f6f6; cursor: pointer; font-size: 12px; }
+  .btns button:hover { background: #e9e9e9; }
+  .place { color: #fff; font: 600 15px system-ui, sans-serif; text-shadow: 0 0 3px #000, 0 0 6px #000; pointer-events: none; }
+  @media (max-width: 640px) {
+    .panel { width: auto; right: 12px; max-height: 45%; }
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="panel">
+  <h1>Amalfi e Scala in 3D</h1>
+  <div>Terreno da DTM LiDAR e ortofoto, con i limiti del bacino del torrente Canneto.</div>
+
+  <h2>Livelli</h2>
+  <label><input type="radio" name="base" value="ortho" checked> Ortofoto</label>
+  <label><input type="radio" name="base" value="hillshade"> Rilievo ombreggiato (LiDAR)</label>
+  <label><input type="checkbox" id="lyr-basin" checked> <span class="sw" style="border-color:#ff2d2d"></span> Bacino del Canneto</label>
+  <label><input type="checkbox" id="lyr-streams" checked> <span class="sw" style="border-color:#38b6ff"></span> Reticolo idrografico (da DTM)</label>
+  <label><input type="checkbox" id="lyr-comuni"> <span class="sw" style="border-color:#ffd400;border-top-style:dashed"></span> Confini comunali (indicativi)</label>
+
+  <h2>Esagerazione verticale: <span id="exv">1.3</span>×</h2>
+  <input type="range" id="exag" min="1" max="2.5" step="0.1" value="1.3">
+
+  <h2>Viste</h2>
+  <div class="btns">
+    <button data-view="basin">Bacino</button>
+    <button data-view="amalfi">Amalfi</button>
+    <button data-view="scala">Scala</button>
+    <button data-view="ferriere">Valle alta</button>
+  </div>
+
+  <h2>Bacino del torrente Canneto</h2>
+  <table class="stats">
+    <tr><td>Sezione di chiusura</td><td>foce ad Amalfi</td></tr>
+    <tr><td>Area</td><td>7,84 km²</td></tr>
+    <tr><td>Quota massima</td><td>≈ 1.200 m s.l.m.</td></tr>
+    <tr><td>Quota media</td><td>≈ 650 m s.l.m.</td></tr>
+  </table>
+
+  <div class="note">
+    Terreno: DTM LiDAR 1×1 m e 2×2 m (Geoportale Nazionale, MASE), unito e ricampionato a 2 m; dove il LiDAR manca
+    (bordi nord e ovest) è usato il modello globale Terrain Tiles a ~30 m.<br>
+    Bacino e reticolo calcolati dal DTM (D8, depressioni riempite) con chiusura alla foce di Amalfi:
+    sono una delimitazione automatica, non quella ufficiale dell'Autorità di Bacino.<br>
+    Confini comunali: ISTAT generalizzati (openpolis), solo indicativi a questa scala.<br>
+    Ortofoto: Esri World Imagery.<br>
+    Trascina con il tasto destro (o Ctrl+trascina) per ruotare e inclinare.
+  </div>
+</div>
+
+<script>
+const VIEWS = {
+  basin:    { center: [14.585, 40.650], zoom: 13.4, pitch: 62, bearing: -25 },
+  amalfi:   { center: [14.6025, 40.6345], zoom: 16, pitch: 65, bearing: -20 },
+  scala:    { center: [14.6065, 40.6550], zoom: 15.6, pitch: 62, bearing: 230 },
+  ferriere: { center: [14.577, 40.659], zoom: 14.3, pitch: 62, bearing: -40 }
+};
+
+const map = new maplibregl.Map({
+  container: 'map',
+  ...VIEWS.basin,
+  maxPitch: 80,
+  maxBounds: [[14.47, 40.55], [14.70, 40.74]],
+  style: {
+    version: 8,
+    sources: {
+      ortho: {
+        type: 'raster',
+        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+        tileSize: 256, maxzoom: 19,
+        attribution: 'Ortofoto © Esri, Maxar, Earthstar Geographics'
+      },
+      dem: {
+        type: 'raster-dem', tiles: ['terrain/{z}/{x}/{y}.png'], encoding: 'mapbox',
+        tileSize: 256, minzoom: 10, maxzoom: 16, bounds: [14.54, 40.60, 14.62, 40.69],
+        attribution: 'DTM LiDAR © MASE – Geoportale Nazionale'
+      },
+      demHillshade: {
+        type: 'raster-dem', tiles: ['terrain/{z}/{x}/{y}.png'], encoding: 'mapbox',
+        tileSize: 256, minzoom: 10, maxzoom: 16, bounds: [14.54, 40.60, 14.62, 40.69]
+      },
+      basin:   { type: 'geojson', data: 'data/canneto.geojson' },
+      streams: { type: 'geojson', data: 'data/canneto_reticolo.geojson' },
+      comuni:  { type: 'geojson', data: 'data/comuni.geojson' }
+    },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': '#dfe6ea' } },
+      { id: 'ortho', type: 'raster', source: 'ortho' },
+      { id: 'hillshade-bg', type: 'background', layout: { visibility: 'none' }, paint: { 'background-color': '#f2efe9' } },
+      { id: 'hillshade', type: 'hillshade', source: 'demHillshade', layout: { visibility: 'none' },
+        paint: { 'hillshade-exaggeration': 0.6, 'hillshade-shadow-color': '#3a3a3a', 'hillshade-highlight-color': '#ffffff' } },
+      { id: 'basin-fill', type: 'fill', source: 'basin', paint: { 'fill-color': '#ff2d2d', 'fill-opacity': 0.12 } },
+      { id: 'comuni-line', type: 'line', source: 'comuni', layout: { visibility: 'none' },
+        paint: { 'line-color': '#ffd400', 'line-width': 2, 'line-dasharray': [3, 2] } },
+      { id: 'streams', type: 'line', source: 'streams',
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: { 'line-color': '#38b6ff',
+                 'line-width': ['interpolate', ['linear'], ['get', 'acc_km2'], 0.08, 1, 1, 2.2, 7.8, 4] } },
+      { id: 'basin-halo', type: 'line', source: 'basin', paint: { 'line-color': '#ffffff', 'line-width': 6, 'line-opacity': 0.6 } },
+      { id: 'basin-line', type: 'line', source: 'basin', paint: { 'line-color': '#ff2d2d', 'line-width': 3 } }
+    ],
+    terrain: { source: 'dem', exaggeration: 1.3 },
+    sky: { 'sky-color': '#9fc7ea', 'horizon-color': '#e8f1f8', 'fog-color': '#ffffff', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.2 }
+  }
+});
+
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
+map.addControl(new maplibregl.FullscreenControl(), 'top-right');
+
+[['Amalfi', [14.6027, 40.6340]], ['Scala', [14.6067, 40.6553]]].forEach(([n, ll]) => {
+  const el = document.createElement('div'); el.className = 'place'; el.textContent = n;
+  new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(ll).addTo(map);
+});
+
+const vis = (id, on) => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+
+document.querySelectorAll('input[name=base]').forEach(r => r.addEventListener('change', e => {
+  const ortho = e.target.value === 'ortho';
+  vis('ortho', ortho); vis('hillshade-bg', !ortho); vis('hillshade', !ortho);
+}));
+document.getElementById('lyr-basin').addEventListener('change', e => ['basin-fill', 'basin-halo', 'basin-line'].forEach(id => vis(id, e.target.checked)));
+document.getElementById('lyr-streams').addEventListener('change', e => vis('streams', e.target.checked));
+document.getElementById('lyr-comuni').addEventListener('change', e => vis('comuni-line', e.target.checked));
+
+const exag = document.getElementById('exag');
+exag.addEventListener('input', () => {
+  document.getElementById('exv').textContent = (+exag.value).toFixed(1);
+  map.setTerrain({ source: 'dem', exaggeration: +exag.value });
+});
+
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () =>
+  map.flyTo({ ...VIEWS[b.dataset.view], duration: 2500, essential: true })));
+
+map.on('click', 'basin-fill', e => {
+  const p = e.features[0].properties;
+  new maplibregl.Popup().setLngLat(e.lngLat)
+    .setHTML(`<b>${p.name}</b><br>Area: ${String(p.area_km2).replace('.', ',')} km²`).addTo(map);
+});
+map.on('mouseenter', 'basin-fill', () => map.getCanvas().style.cursor = 'pointer');
+map.on('mouseleave', 'basin-fill', () => map.getCanvas().style.cursor = '');
+</script>
+</body>
+</html>
