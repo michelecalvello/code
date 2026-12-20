@@ -39,6 +39,8 @@ header p{margin:10px 0 0;color:var(--mut);font-size:14px;line-height:1.5}
 .lab{position:absolute;transform:translate(-50%,-100%);pointer-events:none;font:600 13px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;white-space:nowrap}
 .lab::after{content:"";display:block;width:1px;height:16px;background:#fff;margin:2px auto 0;opacity:.8}
 .lab.s{color:var(--tufo)}
+.lab.pl{font-size:12px;font-weight:500;color:#ffe9dc;transform:translate(-50%,calc(-100% + 6px))} /* dot centre on the anchor */
+.lab.pl::after{width:9px;height:9px;border-radius:50%;background:#ff8a5c;border:1.5px solid #fff;margin-top:3px;opacity:1;box-shadow:0 0 3px #000}
 .hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mut)}
 .north{position:absolute;left:10px;top:10px;width:40px;height:40px;min-height:40px;margin:0;padding:0;border-radius:50%;background:rgba(23,29,37,.85);box-shadow:0 1px 4px #0008;z-index:2;display:grid;place-items:center}
 .north svg{width:30px;height:30px;transition:transform .05s linear}
@@ -93,6 +95,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tufo);outline-o
     <label class="row"><input id="cs" type="checkbox" checked><span class="sw" style="background:var(--tufo)"></span>Bacino fino ai Vergini</label>
     <label class="row"><input id="cr" type="checkbox" checked><span class="sw" style="background:var(--blu)"></span>Reticolo di drenaggio</label>
     <label class="row" id="rg"><input id="cg" type="checkbox"><span class="sw" style="background:var(--mag)"></span>Zone senza LiDAR (TINITALY)</label>
+    <label class="row"><input id="cp" type="checkbox" checked><span class="sw" style="background:#ff8a5c;border-radius:50%"></span>Luoghi del quartiere</label>
     <label class="row"><input id="cl" type="checkbox" checked>Etichette</label>
     <div class="ramp"></div><div class="rl"><span>0 m</span><span>150</span><span>300</span><span>460 m</span></div>
     <button id="top">Vista dall'alto</button>
@@ -143,7 +146,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--tufo);outline-o
       <li>Nella zona comune il DTM 1 m e il DTM 2 m differiscono in media di 0,14 m (RMSE 1,6 m).</li>
       <li><b>TINITALY 1.1</b> (INGV), 10 m, CC BY 4.0. Fuori dal bacino fino ai Vergini, i collettori LiDAR con più di 0,5 km² di area drenata sono stati abbassati di 5 m nel solo calcolo dei deflussi (<i>stream burning</i>), così l'acqua segue la rete vista dal LiDAR. Le quote mostrate nella mappa restano quelle originali.</li>
       <li>Stesso metodo per i due DEM: riempimento delle depressioni con <i>priority-flood</i>, direzioni D8 di massima pendenza, area drenata. Per il LiDAR il calcolo è a 4 m su 16 × 14 km, perché il bacino completo esce dall'area coperta. Sezioni di chiusura: Vergini e sbocco a mare.</li>
-      <li>Reticolo disegnato dove l'area drenata supera 0,04 km². Ortofoto a colori 2012 (AGEA) del Geoportale Nazionale: da lontano a 2,5 m, avvicinandosi si caricano tasselli di 500 m a 50 cm.</li>
+      <li>Reticolo disegnato dove l'area drenata supera 0,04 km². Posizione dei luoghi del quartiere da Wikipedia e Wikidata. Ortofoto a colori 2012 (AGEA) del Geoportale Nazionale: da lontano a 2,5 m, avvicinandosi si caricano tasselli di 500 m a 50 cm.</li>
     </ul>
   </div>
   <div>
@@ -294,7 +297,7 @@ function setEx(e){
   active.forEach(ch=>{const p=ch.mesh.geometry.attributes.position,P=geo.attributes.position.array;let k=0;
     for(let r=ch.r0;r<=ch.r1;r++)for(let c=ch.c0;c<=ch.c1;c++){p.array[k*3+1]=P[(r*W+c)*3+1];k++}p.needsUpdate=true;ch.mesh.geometry.computeBoundingSphere()});
   $('exv').textContent=e+'×';
-  labs.forEach(l=>l.p.y=l.z*e+25*e/2+20);
+  labs.forEach(l=>l.p.y=l.z*e+1); // anchor on the ground: the marker tip sits on the terrain surface
 }
 function useDS(key){
   if(!DS[key])return;
@@ -303,7 +306,9 @@ function useDS(key){
   if(mesh){scene.remove(mesh);geo.dispose()}
   geo=new THREE.PlaneGeometry(W*CELL,H*CELL,W-1,H-1);geo.rotateX(-Math.PI/2);
   mesh=new THREE.Mesh(geo,mat);scene.add(mesh);
-  labs.forEach(l=>{const L=d.labels.find(x=>x.n===l.n);l.ok=!!L;if(L){l.z=L.z;l.p.set((L.c-(W-1)/2)*CELL,0,(L.r-(H-1)/2)*CELL)}});
+  labs.forEach(l=>{
+    if(l.pl){const c=Math.round((l.wx+W*CELL/2)/CELL-0.5),r=Math.round((l.wz+H*CELL/2)/CELL-0.5);l.ok=r>=0&&c>=0&&r<H&&c<W;if(l.ok){l.z=Z[r*W+c];l.p.set(l.wx,0,l.wz)}return}
+    const L=d.labels.find(x=>x.n===l.n);l.ok=!!L;if(L){l.z=L.z;l.p.set((L.c-(W-1)/2)*CELL,0,(L.r-(H-1)/2)*CELL)}});
   bake(d);paint();setEx(EX);makeChunks();
   const s=d.stats;
   $('k1').textContent=nf(s.basin.area)+' km²';$('k2').textContent=nf(s.sub.area)+' km²';
@@ -322,6 +327,12 @@ function build(){
   const first=DS.lid||DS.tin;
   first.labels.forEach(L=>{const el=document.createElement('div');el.className='lab'+(L.n==='Rione Sanità'?' s':'');el.textContent=L.n==='Foce'?'Sbocco a mare':L.n;view.appendChild(el);
     labs.push({n:L.n,el,z:0,ok:true,p:new THREE.Vector3()})});
+  // places of the neighbourhood: map coordinates in metres from the view centre (x east, z south), from Wikipedia/Wikidata
+  [['Cimitero delle Fontanelle',495.7,805.2],['Basilica di Santa Maria della Sanità',1353.5,657.8],
+   ['Basilica di San Severo fuori le mura',1562.6,518.1],['Santa Maria Maddalena ai Cristallini',1719.4,577.8],
+   ['Ipogeo dei Cristallini',1781.6,852.8],['Misericordiella',1906.5,1014.7]].forEach(([n,wx,wz])=>{
+    const el=document.createElement('div');el.className='lab pl';el.textContent=n;view.appendChild(el);
+    labs.push({n,el,z:0,ok:true,pl:true,wx,wz,p:new THREE.Vector3()})});
   controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.49;
   useDS(DS.lid?'lid':'tin');top_();resize();load.remove();
   new ResizeObserver(resize).observe(view);
@@ -346,8 +357,8 @@ function north(){ // keep distance and tilt, turn so that north is up
   off.setFromSpherical(sph);camera.position.copy(controls.target).add(off);controls.update();
 }
 function tick(t){controls.update();if(!(t-lodT<250)){lodT=t;lod()}renderer.render(scene,camera);overlays();
-  const show=$('cl').checked,w=view.clientWidth,h=view.clientHeight;
-  labs.forEach(l=>{v.copy(l.p).project(camera);const on=show&&l.ok&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
+  const show=$('cl').checked,showP=$('cp').checked,w=view.clientWidth,h=view.clientHeight;
+  labs.forEach(l=>{v.copy(l.p).project(camera);const on=(l.pl?showP:show)&&l.ok&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;
     l.el.style.display=on?'block':'none';if(on){l.el.style.left=((v.x+1)/2*w)+'px';l.el.style.top=((1-v.y)/2*h)+'px'}})}
 $('ex').addEventListener('input',e=>setEx(+e.target.value));
 ['co','cb','cs','cr','cg'].forEach(i=>$(i).addEventListener('change',paint));
